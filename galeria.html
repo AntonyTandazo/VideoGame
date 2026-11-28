@@ -19,7 +19,7 @@
     <nav aria-label="Navegación principal" id="nav-principal">
       <a href="index.html">Jugar</a>
       <a href="galeria.html" aria-current="page">Galería</a>
-      <a href="contacto.html">Contacto</a>
+      <a href="perfil.html">Perfil</a>
     </nav>
   </header>
 
@@ -187,17 +187,7 @@
     });
 
     renderizar();
-
-    // Menú hamburguesa
-    const btnMenu = document.getElementById('btn-menu');
-    const nav = document.getElementById('nav-principal');
-    if (btnMenu && nav) {
-      btnMenu.addEventListener('click', () => {
-        const abierto = btnMenu.getAttribute('aria-expanded') === 'true';
-        btnMenu.setAttribute('aria-expanded', String(!abierto));
-        nav.hidden = abierto;
-      });
-    }
   </script>
+  <script src="js/menu.js"></script>
 </body>
 </html>

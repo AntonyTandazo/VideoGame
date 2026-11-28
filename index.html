@@ -12,28 +12,62 @@
   <link rel="stylesheet" href="css/paginas.css" />
   <link rel="icon" href="assets/images/icono-juego.svg" type="image/svg+xml" />
 </head>
-<body>
+<body class="pagina-juego">
   <header class="cabecera-sitio">
     <a class="logo" href="index.html" aria-label="Página principal">Juego de Naves</a>
     <button class="btn-menu" id="btn-menu" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
     <nav aria-label="Navegación principal" id="nav-principal">
       <a href="index.html" aria-current="page">Jugar</a>
       <a href="galeria.html">Galería</a>
-      <a href="contacto.html">Contacto</a>
+      <a href="perfil.html">Perfil</a>
     </nav>
   </header>
 
   <main>
     <section aria-labelledby="titulo-juego">
-      <h1 id="titulo-juego">Juego de Naves</h1>
+      <h1 id="titulo-juego" class="solo-lectores">Juego de Naves</h1>
 
       <!-- Contenedor exterior: fondo espacial y centrado -->
-      <div class="contenedor-exterior">
+      <div class="contenedor-exterior" id="contenedor-juego">
 
     <!-- Marco con resplandor alrededor del canvas (sin tocar el canvas) -->
     <div class="juego-marco">
       <canvas id="juego" width="960" height="600"></canvas>
+
+      <!-- Power-ups activos, superpuestos dentro del área de juego -->
+      <div class="powerups-activos" aria-live="off">
+        <div class="powerup-hud" id="powerup-hud-escudo" data-tipo="escudo" aria-hidden="true">
+          <img class="powerup-hud-icon" src="assets/images/power-escudo.svg" alt="" />
+          <div class="powerup-hud-info">
+            <span class="powerup-hud-nombre">ESCUDO</span>
+            <span class="powerup-hud-tiempo">15s</span>
+          </div>
+          <div class="powerup-hud-barra">
+            <div class="powerup-hud-relleno"></div>
+          </div>
+        </div>
+
+        <div class="powerup-hud" id="powerup-hud-disparo" data-tipo="disparo" aria-hidden="true">
+          <img class="powerup-hud-icon" src="assets/images/power-discontinuo.svg" alt="" />
+          <div class="powerup-hud-info">
+            <span class="powerup-hud-nombre">DISPARO</span>
+            <span class="powerup-hud-tiempo">20s</span>
+          </div>
+          <div class="powerup-hud-barra">
+            <div class="powerup-hud-relleno"></div>
+          </div>
+        </div>
+      </div>
     </div>
+
+        <!-- Controles táctiles para móviles -->
+        <div class="controles-tactiles" id="controles-tactiles" aria-label="Controles táctiles">
+          <div class="controles-movimiento">
+            <button type="button" class="btn-tactil" id="btn-movil-izquierda" aria-label="Mover a la izquierda">◀</button>
+            <button type="button" class="btn-tactil" id="btn-movil-derecha" aria-label="Mover a la derecha">▶</button>
+          </div>
+          <button type="button" class="btn-tactil btn-tactil-disparo" id="btn-movil-disparo" aria-label="Disparar">●</button>
+        </div>
 
         <!-- Guía de controles en partida (debajo del canvas, sin tapar el HUD) -->
         <div class="guia-controles" id="guia-controles" role="group"
@@ -172,6 +206,7 @@
               </span>
             </div>
             <button id="btn-jugar" class="btn-grande">Jugar</button>
+            <p class="record-inicio" id="record-inicio">Récord: 0 puntos</p>
           </div>
         </div>
 
@@ -255,6 +290,18 @@
               </span>
             </div>
             <button id="btn-reanudar" class="btn-grande">Reanudar</button>
+            <button id="btn-reiniciar-pausa" class="btn-grande btn-secundario">Reiniciar partida</button>
+          </div>
+        </div>
+
+        <!-- Victoria al completar un ciclo -->
+        <div id="pantalla-victoria" class="overlay hidden">
+          <div class="overlay-contenido">
+            <h2>¡CICLO COMPLETADO!</h2>
+            <p id="ciclo-victoria">El jefe ha sido derrotado</p>
+            <p class="resumen-victoria">Tu nave conserva su poder y continúa al siguiente ciclo.</p>
+            <p id="record-victoria">Récord: 0 puntos</p>
+            <button id="btn-continuar-ciclo" class="btn-grande">Continuar</button>
           </div>
         </div>
 
@@ -263,7 +310,14 @@
           <div class="overlay-contenido">
             <h2>GAME OVER</h2>
             <p id="score-final">Puntuación: 0</p>
+            <p id="record-final">Récord: 0</p>
             <p id="tiempo-final">Tiempo sobrevivido: 0s</p>
+            <div class="estadisticas-finales" aria-label="Resumen de la partida">
+              <span id="enemigos-finales">Enemigos: 0</span>
+              <span id="meteoritos-finales">Meteoritos: 0</span>
+              <span id="powerups-finales">Power-ups: 0</span>
+              <span id="ciclo-final">Ciclo: 1</span>
+            </div>
             <button id="btn-reiniciar" class="btn-grande">Jugar de nuevo</button>
           </div>
         </div>
@@ -271,6 +325,7 @@
         <!-- Controles superiores (sonido y pausa) -->
         <div class="controles-superiores">
           <button id="btn-pausa" class="btn-control" aria-label="Pausar juego">⏸️</button>
+          <button id="btn-pantalla-completa" class="btn-control" aria-label="Entrar en pantalla completa" aria-pressed="false" title="Pantalla completa">⛶</button>
           <button id="btn-sonido" class="btn-control activo" aria-label="Activar/Desactivar sonido">🔊</button>
         </div>
 
@@ -290,17 +345,6 @@
     <p>Proyecto de Desarrollo de Aplicaciones Web · 2026</p>
   </footer>
 
-  <script>
-    // Menú hamburguesa
-    const btnMenu = document.getElementById('btn-menu');
-    const nav = document.getElementById('nav-principal');
-    if (btnMenu && nav) {
-      btnMenu.addEventListener('click', () => {
-        const abierto = btnMenu.getAttribute('aria-expanded') === 'true';
-        btnMenu.setAttribute('aria-expanded', String(!abierto));
-        nav.hidden = abierto;
-      });
-    }
-  </script>
+  <script src="js/menu.js"></script>
 </body>
 </html>

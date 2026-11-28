@@ -9,14 +9,15 @@ import Jefe from "./jefe.js";
 import { sound } from "./sound.js";
 
 // Configuración del sistema de progresión (ajustable fácilmente)
-// Para pruebas rápidas, cambiar tiempoSubjefe a 10 (segundos)
+// Para pruebas rápidas, cambiar los tiempos de sub-jefes a valores menores.
 export const CONFIG = {
   /* --- Dimensiones lógicas del canvas (proporción 16:10 panorámica) --- */
   canvasAncho: 960,             // 960x600 mantiene nitidez y amplía el campo visual lateral
   canvasAlto: 600,
   anchoReferenciaDensidad: 800, // ancho base sobre el que se calculaba la densidad de enemigos
 
-  tiempoSubjefe: 90,            // segundos de juego activo hasta sub-jefe (1:30 min)
+  tiempoPrimerSubjefe: 90,      // primer sub-jefe de cada ciclo: 1:30 min
+  tiempoSubjefesSiguientes: 30, // sub-jefes posteriores: 30 segundos
   subjefesPorJefe: 5,           // sub-jefes a derrotar para que aparezca el JEFE
   bonusJugadorSubjefe: 0.03,    // al derrotar sub-jefe: +3% daño y +3% vida máxima (compuesto)
   bonusJugadorJefe: 0.06,       // al derrotar JEFE: +6% daño y +6% vida máxima (compuesto)
@@ -75,6 +76,11 @@ export class Game {
     this.lives = 3;
     this.gameOver = false;
     this.startTime = Date.now();
+    this.enemigosDerrotados = 0;
+    this.meteoritosDestruidos = 0;
+    this.powerupsRecogidos = 0;
+    this.dañoPendiente = 0;
+    this.cicloCompletadoPendiente = false;
 
     // Progresión
     this.numeroFase = 1; // ciclo actual (1, 2, 3...)
@@ -153,7 +159,16 @@ export class Game {
   }
 
   tiempoRestanteSubjefe() {
-    return Math.max(0, CONFIG.tiempoSubjefe - Math.floor(this.tiempoJuegoAcumulado));
+    const intervalo = this.subjefesCiclo === 0
+      ? CONFIG.tiempoPrimerSubjefe
+      : CONFIG.tiempoSubjefesSiguientes;
+    return Math.max(0, intervalo - Math.floor(this.tiempoJuegoAcumulado));
+  }
+
+  intervaloSubjefeActual() {
+    return this.subjefesCiclo === 0
+      ? CONFIG.tiempoPrimerSubjefe
+      : CONFIG.tiempoSubjefesSiguientes;
   }
 
   spawnearSubjefe() {
@@ -361,6 +376,7 @@ export class Game {
     }
 
     this.player.vida -= cantidad;
+    this.dañoPendiente++;
     sound.reproducirEfecto("golpe");
 
     if (this.player.vida <= 0) {
@@ -431,7 +447,7 @@ export class Game {
       this.jefe === null &&
       this.subJefes.length === 0 &&
       !this.mostrandoAvisoJefe &&
-      this.tiempoJuegoAcumulado >= CONFIG.tiempoSubjefe
+      this.tiempoJuegoAcumulado >= this.intervaloSubjefeActual()
     ) {
       this.spawnearSubjefe();
     }
@@ -527,6 +543,7 @@ export class Game {
           if (e.vida <= 0) {
             e.markedForRemoval = true;
             this.score += 10;
+            this.enemigosDerrotados++;
             sound.reproducirEfecto("explosionEnemigo");
             if (Math.random() < 0.15) {
               this.powerups.push(new PowerUp(this.canvas.width, this.canvas.height, e.soltarPowerUp()));
@@ -592,6 +609,7 @@ export class Game {
             this.subjefesCiclo = 0;
             this.tiempoJuegoAcumulado = 0;
             this.ultimoTiempoJuego = tiempoActual;
+            this.cicloCompletadoPendiente = true;
             sound.reproducirEfecto("explosionEnemigo");
           }
         }
@@ -608,6 +626,7 @@ export class Game {
           m.markedForRemoval = true;
           b.markedForRemoval = true;
           this.score += 5;
+          this.meteoritosDestruidos++;
           sound.reproducirEfecto("explosionAsteroide");
         }
       });
@@ -672,6 +691,7 @@ export class Game {
         this.player.y + this.player.height > pTop
       ) {
         p.markedForRemoval = true;
+        this.powerupsRecogidos++;
         if (p.tipo === "escudo") {
           this.player.activarEscudo(tiempoActual);
           sound.reproducirEfecto("powerup");
