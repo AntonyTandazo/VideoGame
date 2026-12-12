@@ -108,8 +108,8 @@
 /* Botón Saltar intro (siempre visible) */
 .btn-saltar {
   position: absolute;
-  top: 1.5rem;
-  right: 1.5rem;
+  top: 3.5rem;
+  right: 2.5rem;
   z-index: 50;
   padding: 0.6rem 1.2rem;
   font-size: 0.95rem;

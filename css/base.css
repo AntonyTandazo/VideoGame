@@ -49,6 +49,19 @@
   display: none !important;
 }
 
+/* Oculta visualmente pero mantiene el texto para lectores de pantalla */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -108,6 +121,142 @@ body::before {
   max-width: 100vw;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
+}
+
+/* ========================================
+   Página del juego: ocupa exactamente la ventana
+   (sin scroll vertical en laptops y pantallas pequeñas)
+   ======================================== */
+body.pagina-juego {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+body.pagina-juego .cabecera-sitio {
+  flex: 0 0 auto;
+  padding: 0.45rem 1rem;
+}
+
+body.pagina-juego main {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+  max-width: none;
+  padding: 0;
+}
+
+body.pagina-juego main > section {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+body.pagina-juego .contenedor-exterior {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0.35rem 0.75rem;
+  gap: 0.4rem;
+}
+
+body.pagina-juego .juego-marco {
+  width: min(96vw, 1400px, calc((100vh - 240px) * 1.6));
+  width: min(96vw, 1400px, calc((100dvh - 240px) * 1.6));
+}
+
+body.pagina-juego .pie-sitio {
+  flex: 0 0 auto;
+  padding: 0.6rem;
+}
+
+/* ========================================
+   Pantalla completa del área de juego
+   ======================================== */
+body.modo-pantalla-completa {
+  overflow: hidden;
+}
+
+body.modo-pantalla-completa #contenedor-juego {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  min-height: 100dvh;
+  padding: 0.35rem;
+  gap: 0.35rem;
+  overflow: hidden;
+  background: var(--color-fondo);
+}
+
+body.modo-pantalla-completa #contenedor-juego .juego-marco {
+  width: min(calc(100vw - 1rem), calc((100vh - 105px) * 1.6));
+  max-width: none;
+}
+
+body.modo-pantalla-completa #contenedor-juego > #guia-controles {
+  display: none;
+}
+
+/* HUD compacto: solo icono + valor para ganar altura de juego */
+body.modo-pantalla-completa #contenedor-juego .hud {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: auto;
+  max-width: 96vw;
+  gap: 0.25rem;
+  padding: 0;
+}
+
+body.modo-pantalla-completa #contenedor-juego .hud-card {
+  width: auto;
+  min-width: 0;
+  padding: 0.22rem 0.45rem;
+  gap: 0.3rem;
+  border-radius: 6px;
+}
+
+body.modo-pantalla-completa #contenedor-juego .hud-icon {
+  width: 18px;
+  height: 18px;
+}
+
+body.modo-pantalla-completa #contenedor-juego .hud-label {
+  display: none;
+}
+
+body.modo-pantalla-completa #contenedor-juego .hud-valor {
+  font-size: 0.82rem;
+}
+
+body.modo-pantalla-completa #contenedor-juego .vida-card {
+  min-width: 0;
+}
+
+body.modo-pantalla-completa #contenedor-juego .vida-card .barra-vida {
+  flex-basis: auto;
+  width: 46px;
+}
+
+body.modo-pantalla-completa #contenedor-juego .controles-superiores {
+  top: 0.35rem;
+}
+
+body.modo-pantalla-completa #contenedor-juego .btn-control {
+  width: 38px;
+  height: 38px;
+  font-size: 1.15rem;
 }
 
 /* ========================================
@@ -187,6 +336,79 @@ body::before {
   box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
 }
 
+/* Controles táctiles */
+.controles-tactiles {
+  display: none;
+  position: fixed;
+  inset: auto 0 0.55rem;
+  z-index: 30;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1.1rem;
+  pointer-events: none;
+}
+
+.controles-movimiento {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.btn-tactil {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 255, 255, 0.75);
+  background: rgba(10, 10, 20, 0.82);
+  color: var(--color-neon-cian);
+  font-size: 1.35rem;
+  font-weight: 700;
+  box-shadow: 0 0 16px rgba(0, 255, 255, 0.25);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.btn-tactil:active {
+  transform: scale(0.92);
+  background: rgba(0, 255, 255, 0.22);
+}
+
+.btn-tactil-disparo {
+  border-color: rgba(255, 170, 0, 0.85);
+  color: var(--color-oro);
+  box-shadow: 0 0 16px rgba(255, 170, 0, 0.28);
+}
+
+.juego-marco.sacudida-dano {
+  animation: sacudida-dano 0.42s ease;
+}
+
+.juego-marco.sacudida-dano::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: 25;
+  border-radius: 8px;
+  border: 3px solid rgba(255, 68, 68, 0.9);
+  background: rgba(255, 68, 68, 0.12);
+  pointer-events: none;
+  animation: destello-dano 0.42s ease;
+}
+
+@keyframes sacudida-dano {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes destello-dano {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 /* ========================================
    Responsive base
    ======================================== */
@@ -202,5 +424,211 @@ body::before {
     width: 40px;
     height: 40px;
     font-size: 1.25rem;
+  }
+}
+
+/* ========================================
+   Pantallas con poca altura: HUD y guía a los lados
+   ======================================== */
+@media (min-width: 900px) and (max-height: 900px) {
+  body.pagina-juego .contenedor-exterior {
+    display: grid;
+    grid-template-columns: minmax(195px, 220px) minmax(0, 1fr) minmax(105px, 140px);
+    grid-template-areas: "hud juego controles";
+    align-items: center;
+    justify-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    height: 100%;
+    padding: 0.35rem 0.6rem;
+  }
+
+  body.pagina-juego .juego-marco {
+    grid-area: juego;
+    width: min(100%, calc((100dvh - 145px) * 1.55));
+    max-width: 100%;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud {
+    grid-area: hud;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: 100%;
+    max-height: 100%;
+    gap: 0.45rem;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .hud-card {
+    min-width: 0;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.55rem 0.65rem;
+    gap: 0.5rem;
+    border-radius: 8px;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .hud-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .hud-label {
+    font-size: 0.68rem;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .hud-valor {
+    font-size: 1.08rem;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .vida-card {
+    min-width: 0;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .vida-card .barra-vida {
+    flex-basis: auto;
+    width: 82px;
+    height: 10px;
+  }
+
+  body.pagina-juego .contenedor-exterior > #guia-controles {
+    grid-area: controles;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 140px;
+    gap: 0.35rem;
+    padding: 0.4rem 0.5rem;
+  }
+
+  body.pagina-juego .contenedor-exterior > #guia-controles .guia-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    white-space: normal;
+  }
+
+  body.pagina-juego .contenedor-exterior > #guia-controles .guia-texto {
+    font-size: 0.65rem;
+  }
+
+  body.pagina-juego .contenedor-exterior > #guia-controles .tecla {
+    min-width: 1.6rem;
+    height: 1.6rem;
+    font-size: 0.75rem;
+  }
+
+  body.pagina-juego .contenedor-exterior > #guia-controles .tecla-ancha {
+    min-width: 5rem;
+    font-size: 0.58rem;
+  }
+}
+
+/* ========================================
+   Móvil: sin pie de página, HUD compacto y sin scroll
+   ======================================== */
+@media (max-width: 899px) {
+  .controles-tactiles.visible { display: flex; }
+
+  body.pagina-juego .pie-sitio {
+    display: none;
+  }
+
+  body.pagina-juego .contenedor-exterior {
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.4rem;
+  }
+
+  body.pagina-juego .juego-marco {
+    width: min(98vw, calc((100dvh - 195px) * 1.6));
+  }
+
+  body.pagina-juego .contenedor-exterior > #guia-controles {
+    display: none;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .hud-card {
+    flex: 1 1 28%;
+    min-width: 0;
+    padding: 0.25rem 0.4rem;
+    gap: 0.3rem;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .hud-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .hud-label {
+    font-size: 0.52rem;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .hud-valor {
+    font-size: 0.82rem;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .vida-card {
+    min-width: 0;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .vida-card .barra-vida {
+    flex-basis: auto;
+    width: 40px;
+  }
+}
+
+/* Landscape muy bajo: prioriza el canvas y evita cualquier scroll */
+@media (max-height: 520px) and (orientation: landscape) {
+  body.pagina-juego .cabecera-sitio,
+  body.pagina-juego .pie-sitio {
+    display: none;
+  }
+
+  body.pagina-juego .contenedor-exterior {
+    padding: 0.25rem;
+  }
+
+  body.pagina-juego .juego-marco {
+    width: min(98vw, calc((100dvh - 58px) * 1.6));
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud {
+    flex-wrap: nowrap;
+    gap: 0.2rem;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .hud-card {
+    flex: 0 1 auto;
+    padding: 0.15rem 0.3rem;
+    gap: 0.2rem;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .hud-label {
+    display: none;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .hud-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  body.pagina-juego .contenedor-exterior > .hud .hud-valor {
+    font-size: 0.68rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .juego-marco.sacudida-dano,
+  .juego-marco.sacudida-dano::after {
+    animation: none;
   }
 }

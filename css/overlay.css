@@ -94,6 +94,51 @@
   margin-bottom: 0.5rem;
 }
 
+.record-inicio,
+#record-final,
+#ciclo-victoria,
+.resumen-victoria {
+  margin: 0;
+  color: #a6a6a6;
+  font-size: 1rem;
+}
+
+.record-inicio {
+  color: var(--color-oro);
+  font-weight: 700;
+}
+
+#record-final {
+  color: var(--color-oro);
+  font-weight: 700;
+}
+
+#record-victoria {
+  margin: 0;
+  color: var(--color-oro);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.estadisticas-finales {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: 0.45rem 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: rgba(10, 10, 20, 0.72);
+  color: #cfcfcf;
+  font-size: 0.9rem;
+}
+
+.btn-secundario {
+  background: transparent;
+  color: var(--color-neon-cian);
+  border: 1px solid var(--color-neon-cian);
+  box-shadow: none;
+}
+
 /* Responsive overlays */
 @media (max-width: 640px) {
   .overlay h1 {

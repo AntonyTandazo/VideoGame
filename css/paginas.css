@@ -1,6 +1,6 @@
 /* ========================================
    Estilos compartidos para páginas adicionales
-   (galería, contacto) y navegación del sitio
+   (galería, perfil) y navegación del sitio
    ======================================== */
 
 .cabecera-sitio {
@@ -73,30 +73,32 @@
   display: none;
 }
 
-@media (pointer: coarse) and (max-width: 768px) {
+@media (max-width: 768px) {
   .btn-menu {
     display: block;
   }
 
   .cabecera-sitio {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
   }
 
   .cabecera-sitio .logo {
     order: 1;
-    text-align: center;
-    margin-bottom: 0.5rem;
+    flex: 1 1 auto;
+    text-align: left;
+    margin-bottom: 0;
   }
 
   .btn-menu {
     order: 2;
-    align-self: flex-end;
-    margin-bottom: 0.5rem;
+    align-self: center;
+    margin-bottom: 0;
   }
 
   .cabecera-sitio nav {
     order: 3;
+    flex: 1 0 100%;
     flex-direction: column;
     align-items: stretch;
     gap: 0.5rem;
@@ -256,7 +258,112 @@
 }
 
 /* ========================================
-   Formulario de contacto
+   Perfil del equipo
+   ======================================== */
+
+.texto-intro {
+  color: #a0a0a0;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+  max-width: 78ch;
+}
+
+.perfil-equipo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.perfil-integrante {
+  background: var(--color-panel);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-panel);
+  padding: 1.25rem;
+  transition: border-color var(--transicion-suave), box-shadow var(--transicion-suave);
+}
+
+.perfil-integrante:hover {
+  border-color: var(--color-neon-cian);
+  box-shadow: var(--color-sombra-glow);
+}
+
+.perfil-avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-neon-cian);
+  background: radial-gradient(circle at 30% 25%, rgba(0, 255, 255, 0.25), rgba(10, 10, 20, 0.9));
+  color: var(--color-neon-cian);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 18px rgba(0, 255, 255, 0.2);
+}
+
+.perfil-integrante h2 {
+  margin-bottom: 0.25rem;
+  color: var(--color-texto);
+  font-size: 1.15rem;
+}
+
+.perfil-rol {
+  margin-bottom: 0.6rem;
+  color: var(--color-neon-cian);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.perfil-integrante p {
+  margin-bottom: 0.75rem;
+  color: #a8a8a8;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.perfil-integrante a,
+.perfil-repositorio a {
+  color: var(--color-neon-cian);
+  text-decoration: none;
+}
+
+.perfil-integrante a:hover,
+.perfil-repositorio a:hover {
+  text-decoration: underline;
+}
+
+.perfil-repositorio {
+  margin-bottom: 2rem;
+  color: #a0a0a0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.seccion-reporte {
+  margin-top: 1rem;
+}
+
+.seccion-reporte h2 {
+  margin-bottom: 0.6rem;
+  color: var(--color-neon-cian);
+  font-size: 1.35rem;
+}
+
+.nota-formulario {
+  margin-top: 0.75rem;
+  color: #888;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ========================================
+   Formulario de contacto / reportes
    ======================================== */
 
 .formulario-contacto {
@@ -280,7 +387,8 @@
 }
 
 .campo input,
-.campo textarea {
+.campo textarea,
+.campo select {
   width: 100%;
   padding: 0.6rem;
   border: 1px solid var(--color-borde);
@@ -293,14 +401,16 @@
 }
 
 .campo input:focus,
-.campo textarea:focus {
+.campo textarea:focus,
+.campo select:focus {
   outline: none;
   border-color: var(--color-neon-cian);
   box-shadow: 0 0 0 2px rgba(0, 255, 255, 0.2);
 }
 
 .campo input.invalido,
-.campo textarea.invalido {
+.campo textarea.invalido,
+.campo select.invalido {
   border-color: #ff4444;
 }
 
